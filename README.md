@@ -3,21 +3,21 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![Tokamaks](https://img.shields.io/badge/Reactors-EAST%20%7C%20DIII--D%20%7C%20C--Mod%20%7C%20MAST-success.svg)]()
 
-**Evaluated strictly causally across 4,114 unique held-out tokamak discharges (plus a 12,693-shot UKAEA MAST scan), Hyperion flagged plasma disruptions 142 to 195 ms `*(median)*` before thermal quench.**
+## Introduction
 
-## At a Glance
-
-- **ASIPP EAST (`2,124` held-out shots):** **`80.62%` recall**, **`3.88%` false-alarm rate** (`90.74%` precision), and **`168.50 ms` `*(median)*`** (`524.02 ms` `*(mean)*`) warning lead time.
-- **General Atomics DIII-D (`1,276` held-out shots):** **`63.98%` recall**, **`1.93%` false-alarm rate** (`85.00%` precision), and **`164.50 ms` `*(median)*`** (`302.67 ms` `*(mean)*`) lead time.
-- **MIT Alcator C-Mod (`2` separate cohorts):** `61.65%` recall / `6.84%` FAR (`142.50 ms` `*(median)*`) on the `674`-shot flattop archive; `73.17%` recall (`195.10 ms` `*(median)*`) on the `47`-shot full-window vault (`7` shared `SHOT_ID`s reconciled below).
-- **UKAEA MAST (`12,693` archived shots) & boundary:** Captured **`98.66%` (`1,990/2,017`)** of confirmed disruptions (`151.18 ms` `*(mean)*`; disruptive-only scan). All runs are offline archive replays, not live reactor control.
+- **The question:** Using only past diagnostic measurements available at each timestamp, how reliably can plasma disruptions be flagged at least `30 ms` before thermal quench across archived tokamak discharges?
+- **The test:** We replayed Hyperion strictly causally across `4,121` supervised holdout evaluations (`4,114` unique `(tokamak, SHOT_ID)` discharges) from **ASIPP EAST** (`2,124`), **General Atomics DIII-D** (`1,276`), and **MIT Alcator C-Mod** (`674` flattop + `47` full-window), plus a separate `12,693`-discharge disruptive capture scan (`2,017` disruptions) on **UKAEA MAST**.
+- **The finding:** Hyperion detected **`80.62%` of disruptions on EAST** (`3.88%` false-alarm rate, `90.74%` precision, **`168.50 ms` `*(median)*`** warning) and **`63.98%` on DIII-D** (**`1.93%` false-alarm rate**, `85.00%` precision, **`164.50 ms` `*(median)*`** warning), while capturing **`98.66%` (`1,990/2,017`)** of disruptions in the MAST scan (`151.18 ms` `*(mean)*`).
+- **The significance:** Provides multi-reactor offline benchmark baselines (`5x-6x` longer median lead time than fast `30 ms` mitigation valves) with shot-level CSVs for independent audit.
+- **The boundary:** All results are **retrospective offline archive replays** (not live reactor control); the two C-Mod files use different flattop vs. ramp-down definitions (not a sampling-rate test), the `47`-shot C-Mod vault has only `6` non-disruptive shots (`33.3%` FAR `[9.7%-70.0% CI]`), and the MAST scan did not score non-disruptive false alarms.
+- **The evidence:** Multi-reactor operational chart and confusion-matrix table below, with `7`-shot C-Mod reconciliation, MAST cohorts, and offline verification underneath.
 
 ![Multi-Tokamak Detection Rate, False-Alarm Rate, and Warning Horizons](figures/reactor_operational_comparison.png)
-*Supervised holdout recall (`↑`), false-alarm rate (`↓`), and pre-quench warning lead times relative to the `30 ms` mitigation valve reference.*
+*Opening summary: Supervised holdout recall (`↑`), false-alarm rate (`↓`), and pre-quench warning lead times relative to the `30 ms` valve reference.*
 
 ---
 
-## Executive Summary (`4,121` Supervised Evaluations Across `4,114` Unique Discharges + `12,693`-Shot MAST Scan)
+## Executive Summary (`4,121` Supervised Evaluations Across `4,114` Unique Discharges + `12,693`-Discharge MAST Scan)
 
 | Tokamak Cohort | Grid | Evaluated (`N`) | `TP / FP / FN / TN` | Recall `(↑)` | False-Alarm Rate `(↓)` | Precision `(↑)` | F1 `(↑)` | Warning Lead Time `(↑)` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -27,8 +27,13 @@
 | **MIT C-Mod Archive** *(flattop)* | `10 ms` | `674` | `82 / 37 / 51 / 504` | `61.65%` | `6.84%` | `68.91%` | `65.08%` | `142.50 ms` `*(med)*` / `186.46 ms` `*(mean)*` |
 | **UKAEA MAST** *(capture scan)* | `L2` | `2,017` *(of 12,693)* | `1,990` TP / `27` FN *(disr-only)* | `98.66%` | Unscored *(disr-only)* | Unscored | Unscored | `151.18 ms` `*(mean)*` (`5.04x` `30 ms` ref) |
 
-- **Offline classification & anomaly verifiers:** `python scripts/verify_classification_metrics.py` & `python scripts/audit_anomalies.py`
-- **Retrospective archive evaluation inquiries:** [william@prometheusdynamics.ca](mailto:william@prometheusdynamics.ca) | [prometheusdynamics.ca/hyperion](https://prometheusdynamics.ca/hyperion)
+---
+
+## Inspect the Evidence & Reproduce Supported Checks Offline
+
+- **Commands:** `python scripts/verify_classification_metrics.py` & `python scripts/audit_anomalies.py`
+- **Dependencies & measured runtime:** Python 3 + `numpy` + `pandas` (`0` credentials, **`~0.45 s`** measured runtime; verifies confusion matrices, causal lead times, `(tokamak, SHOT_ID)` deduplication, and `7`-shot C-Mod reconciliation).
+- **Archive evaluation inquiries:** [william@prometheusdynamics.ca](mailto:william@prometheusdynamics.ca) | [prometheusdynamics.ca/hyperion](https://prometheusdynamics.ca/hyperion)
 
 ---
 
@@ -37,7 +42,6 @@
 <details>
 <summary><strong>1. Operational Lead-Time Horizons (>= 30/50/100/200 ms) & C-Mod 7-Shot Reconciliation - Click to expand</strong></summary>
 
-### Lead-Time Horizons Across All Disruptions (`TP + FN`)
 | Supervised Cohort | Disruptions | `>= 30 ms` (`All / TP`) | `>= 50 ms` (`All / TP`) | `>= 100 ms` (`All / TP`) | `>= 200 ms` (`All / TP`) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **ASIPP EAST (`N = 2,124`)** | `681` | **`80.62%`** (`100.0%`) | **`80.62%`** (`100.0%`) | **`67.99%`** (`84.3%`) | `33.92%` (`42.1%`) |
@@ -45,14 +49,12 @@
 | **MIT C-Mod Vault (`N = 47`)** | `41` | `68.29%` (`93.3%`) | `63.41%` (`86.7%`) | `56.10%` (`76.7%`) | **`34.15%`** (`46.7%`) |
 | **MIT C-Mod Archive (`N = 674`)** | `133` | `54.89%` (`89.0%`) | `50.38%` (`81.7%`) | `42.11%` (`68.3%`) | `21.80%` (`35.4%`) |
 
-### Why the Two MIT C-Mod Cohorts Differ (`7` Shared `SHOT_ID`s in [`cmod_cross_cohort_reconciliation.csv`](data/holdout/cmod_cross_cohort_reconciliation.csv))
-- `cmod_archive_holdout_matrix.csv` (`N = 674`, `13` MHD channels, `10 ms` flattop grid from Harvard Dataverse `doi:10.7910/DVN/XIOHW1`) truncates discharges at the end of flattop (`max quench = 1,540.3 ms`), whereas `pristine_holdout_matrix.csv` (`N = 47`, `352` HDF5 channels, `dt = 1.0005 ms`) scores full-window/ramp-down quenches (`1,442.72-1,979.99 ms`). They are **not** a matched sampling-rate experiment.
-- **All `7` shared `SHOT_ID`s:** `5` post-flattop ramp-down quenches (`1150505013`, `1150731016`, `1160413033`, `1160426005`, `1160615026` at `1,607.8-1,928.0 ms`), `1` flattop-end boundary quench (`1140731003` at `1,442.7 ms`), and `1` concordant flattop disruption (`1140808001` at `1,293.9 ms` lab clock). Excluding all `7` shared shots (`4,107` strictly disjoint discharges) shifts every metric by `< 1.2 pp` (`Vault N=40`: `73.53%` recall; `Archive N=667`: `61.36%` recall).
+- **C-Mod 7-shot reconciliation ([`cmod_cross_cohort_reconciliation.csv`](data/holdout/cmod_cross_cohort_reconciliation.csv)):** `5` post-flattop ramp-down quenches (`1150505013`, `1150731016`, `1160413033`, `1160426005`, `1160615026` at `1,607.8-1,928.0 ms` above the `1,540.3 ms` flattop ceiling), `1` flattop-end boundary quench (`1140731003` at `1,442.7 ms`), and `1` concordant flattop disruption (`1140808001` at `1,293.9 ms` lab clock). Disjoint sensitivity (`4,107` shots): `< 1.2 pp` shift.
 
 </details>
 
 <details>
-<summary><strong>2. UKAEA MAST 7-Cohort Breakdown (12,693 Discharges), Shot #30421 & Additional Figures - Click to expand</strong></summary>
+<summary><strong>2. UKAEA MAST 7-Cohort Breakdown (12,693 Discharges), Shot #30421 & Figures - Click to expand</strong></summary>
 
 | MAST Shot Range | Scanned | Disruptions | Detected `(↑)` | Missed `(↓)` | Capture Recall `(↑)` | Warning `*(mean)*` `(↑)` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -63,7 +65,7 @@
 | **25000-30000** | `3,813` | `721` | `700` | `21` | `97.09%` | `167.5 ms` |
 | **Total / Weighted** | **`12,693`** | **`2,017`** | **`1,990`** | **`27`** | **`98.66%`** | **`151.18 ms`** |
 
-*(UKAEA MAST Shot `#30421` [`shot_30421_discharge_outcome.json`](data/MAST/shot_30421_discharge_outcome.json): `216.67 ms` alarm -> `579.17 ms` quench = `362.50 ms` warning lead time. Internal PINN architectures, channel formulas, normalization constants, and thresholds are withheld. Upstream data: UKAEA MAST Level-2 CC-BY-4.0; Montes et al. 2019 & Zhu et al. 2021 `doi:10.7910/DVN/XIOHW1`; MIT PSFC C-Mod.)*
+*(UKAEA MAST Shot `#30421` [`shot_30421_discharge_outcome.json`](data/MAST/shot_30421_discharge_outcome.json): `362.50 ms` verified warning lead time. Internal PINN architectures, channel formulas, normalization constants, and thresholds are withheld. Upstream citations: UKAEA MAST CC-BY-4.0; Montes et al. 2019 & Zhu et al. 2021 `doi:10.7910/DVN/XIOHW1`; MIT PSFC C-Mod.)*
 
 ![Multi-Tokamak Benchmark](figures/cross_reactor_benchmark.png)
 
